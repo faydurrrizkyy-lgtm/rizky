@@ -33,8 +33,6 @@
       <p class="text-indigo-100 max-w-xl text-sm md:text-base">Dukung wirausaha muda! Belanja mudah, cepat, dan terhubung langsung ke WhatsApp.</p>
     </div>
 
-    <div id="product-status" class="hidden mb-4 text-xs text-slate-500 bg-white border rounded-lg px-3 py-2"></div>
-
     <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </main>
 
@@ -78,7 +76,6 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-6">
-        <!-- Form Tambah/Edit -->
         <form id="product-form" onsubmit="saveProduct(event)" class="bg-slate-50 p-4 rounded-xl border space-y-3">
           <input type="hidden" id="edit-id">
           <h5 id="form-title" class="font-bold text-sm text-slate-800">Tambah Produk Baru</h5>
@@ -121,7 +118,6 @@
           </div>
         </form>
 
-        <!-- Daftar Produk Saat Ini -->
         <div>
           <h5 class="font-bold text-sm text-slate-800 mb-2">Daftar Produk Aktif</h5>
           <div id="admin-product-list" class="space-y-2"></div>
@@ -169,11 +165,9 @@
 
   <!-- Logika JavaScript -->
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxCuYOxsbLt6ysWNA6K-sJIfEBkgtEZGrBm8shwQfduDlgRLXjq7cPdogoFVYW7IMeM/exec";
     const WA_ADMIN = "6287846433339";
     const STORAGE_KEY = "karya_mahasiswa_products_v1";
 
-    // Data produk bawaan (langsung tampil & menjadi cadangan jika API gagal)
     const DEFAULT_PRODUCTS = [
       {
         id: 1,
@@ -234,31 +228,10 @@
     let products = [];
     let cart = [];
 
-    async function loadProducts() {
-      // 1. Muat dari localStorage atau DEFAULT_PRODUCTS terlebih dahulu agar instan
+    function loadProducts() {
       const saved = localStorage.getItem(STORAGE_KEY);
       products = saved ? JSON.parse(saved) : [...DEFAULT_PRODUCTS];
       renderProducts();
-
-      // 2. Coba sinkronisasi dengan Google Sheets jika belum ada perubahan lokal
-      if (!saved && API_URL) {
-        try {
-          const res = await fetch(API_URL);
-          const json = await res.json();
-          if (json && Array.isArray(json.data) && json.data.length > 0) {
-            products = json.data;
-            renderProducts();
-          }
-        } catch (err) {
-          showStatus("Menampilkan katalog produk lokal (mode offline/default).");
-        }
-      }
-    }
-
-    function showStatus(msg) {
-      const el = document.getElementById("product-status");
-      el.innerText = msg;
-      el.classList.remove("hidden");
     }
 
     function renderProducts() {
@@ -294,7 +267,6 @@
       renderAdminList();
     }
 
-    // --- Modal Detail Produk ---
     function openDetailModal(id) {
       const p = products.find(item => item.id == id);
       if (!p) return;
@@ -319,7 +291,6 @@
       modal.classList.remove("flex");
     }
 
-    // --- Kelola Produk (CRUD Lokal) ---
     function toggleAdminModal() {
       const modal = document.getElementById("admin-modal");
       modal.classList.toggle("hidden");
@@ -405,7 +376,6 @@
       resetProductForm();
     }
 
-    // --- Keranjang & Checkout ---
     function addToCart(id) {
       const prod = products.find(p => p.id == id);
       if (!prod) return;
@@ -438,13 +408,9 @@
       document.getElementById("cart-modal").classList.toggle("hidden");
     }
 
-    async function handleCheckout(e) {
+    function handleCheckout(e) {
       e.preventDefault();
       if (cart.length === 0) return alert("Keranjang belanja Anda masih kosong!");
-
-      const btn = document.getElementById("btn-submit");
-      btn.innerText = "Mencatat Pesanan...";
-      btn.disabled = true;
 
       const invoiceCode = "INV-" + Date.now().toString().slice(-6);
       const payload = {
@@ -455,38 +421,24 @@
         total: cart.reduce((acc, i) => acc + (i.harga * i.qty), 0)
       };
 
-      try {
-        fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify(payload)
-        });
+      let textWA = `Halo Admin, saya ingin konfirmasi pesanan:\n\n`;
+      textWA += `🧾 *Invoice: ${invoiceCode}*\n`;
+      textWA += `👤 *Nama:* ${payload.nama}\n`;
+      textWA += `📱 *No. WA:* ${payload.whatsapp}\n`;
+      textWA += `📍 *Alamat:* ${payload.alamat}\n\n`;
+      textWA += `🛍️ *Daftar Belanja:* \n`;
+      payload.items.forEach(i => {
+        textWA += `• ${i.nama} (${i.qty}x) = Rp ${(i.harga * i.qty).toLocaleString("id-ID")}\n`;
+      });
+      textWA += `\n💰 *Total Pembayaran: Rp ${payload.total.toLocaleString("id-ID")}*\n\n`;
+      textWA += `Mohon info nomor rekening dan total ongkirnya. Terima kasih!`;
 
-        let textWA = `Halo Admin, saya ingin konfirmasi pesanan:\n\n`;
-        textWA += `🧾 *Invoice: ${invoiceCode}*\n`;
-        textWA += `👤 *Nama:* ${payload.nama}\n`;
-        textWA += `📱 *No. WA:* ${payload.whatsapp}\n`;
-        textWA += `📍 *Alamat:* ${payload.alamat}\n\n`;
-        textWA += `🛍️ *Daftar Belanja:* \n`;
-        payload.items.forEach(i => {
-          textWA += `• ${i.nama} (${i.qty}x) = Rp ${(i.harga * i.qty).toLocaleString("id-ID")}\n`;
-        });
-        textWA += `\n💰 *Total Pembayaran: Rp ${payload.total.toLocaleString("id-ID")}*\n\n`;
-        textWA += `Mohon info nomor rekening dan total ongkirnya. Terima kasih!`;
+      window.open(`https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(textWA)}`, "_blank");
 
-        window.open(`https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(textWA)}`, "_blank");
-
-        cart = [];
-        updateCartUI();
-        toggleCart();
-        e.target.reset();
-      } catch (err) {
-        alert("Gagal memproses pesanan. Silakan coba kembali.");
-      } finally {
-        btn.innerText = "Beli Sekarang via WhatsApp 📲";
-        btn.disabled = false;
-      }
+      cart = [];
+      updateCartUI();
+      toggleCart();
+      e.target.reset();
     }
 
     loadProducts();
