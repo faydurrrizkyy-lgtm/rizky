@@ -166,63 +166,29 @@
   <!-- Logika JavaScript -->
   <script>
     const WA_ADMIN = "6287846433339";
-    const STORAGE_KEY = "karya_mahasiswa_products_v1";
+    const STORAGE_KEY = "karya_mahasiswa_products_20_v1";
 
     const DEFAULT_PRODUCTS = [
-      {
-        id: 1,
-        nama: "Tote Bag Kanvas Ilustrasi Kampus",
-        kategori: "Fashion & Aksesoris",
-        harga: 45000,
-        stok: 25,
-        deskripsi: "Tote bag bahan kanvas tebal premium dengan sablon ilustrasi karya mahasiswa desain. Muat laptop 14 inci dan buku kuliah.",
-        foto: "https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=600&q=80"
-      },
-      {
-        id: 2,
-        nama: "Kopi Susu Gula Aren Botol 500ml",
-        kategori: "Kuliner",
-        harga: 22000,
-        stok: 40,
-        deskripsi: "Racikan kopi robusta pilihan dengan gula aren organik dan susu segar. Cocok menemani begadang ngerjain skripsi.",
-        foto: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80"
-      },
-      {
-        id: 3,
-        nama: "Lampu Meja Belajar Kayu Minimalis",
-        kategori: "Kriya & Dekorasi",
-        harga: 85000,
-        stok: 12,
-        deskripsi: "Lampu meja estetik buatan tangan dari kayu pinus daur ulang dengan cahaya warm white yang nyaman di mata.",
-        foto: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80"
-      },
-      {
-        id: 4,
-        nama: "Sticker Pack Vinyl Anti Air (Isi 10)",
-        kategori: "Merchandise",
-        harga: 15000,
-        stok: 60,
-        deskripsi: "Set 10 stiker vinyl laminasi doff bertema kehidupan mahasiswa. Tahan air dan tidak meninggalkan bekas lem di laptop.",
-        foto: "https://images.unsplash.com/photo-1572375992501-4b0892d50c69?auto=format&fit=crop&w=600&q=80"
-      },
-      {
-        id: 5,
-        nama: "Keripik Pisang Cokelat Lumer",
-        kategori: "Kuliner",
-        harga: 18000,
-        stok: 35,
-        deskripsi: "Keripik pisang kepok renyah berbalut cokelat bubuk premium tanpa pemanis buatan. Kemasan pouch klip praktis.",
-        foto: "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?auto=format&fit=crop&w=600&q=80"
-      },
-      {
-        id: 6,
-        nama: "Notebook Planner Kuliah A5",
-        kategori: "Alat Tulis",
-        harga: 30000,
-        stok: 30,
-        deskripsi: "Buku catatan ukuran A5 dengan layout jadwal kuliah, tracker tugas, dan kertas 90 gsm yang tidak tembus tinta.",
-        foto: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=600&q=80"
-      }
+      { id: 1, nama: "Tote Bag Kanvas Ilustrasi Kampus", kategori: "Fashion & Aksesoris", harga: 45000, stok: 25, deskripsi: "Tote bag bahan kanvas tebal premium dengan sablon ilustrasi karya mahasiswa desain. Muat laptop 14 inci dan buku kuliah.", foto: "https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=600&q=80" },
+      { id: 2, nama: "Kopi Susu Gula Aren Botol 500ml", kategori: "Kuliner", harga: 22000, stok: 40, deskripsi: "Racikan kopi robusta pilihan dengan gula aren organik dan susu segar. Cocok menemani begadang ngerjain skripsi.", foto: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80" },
+      { id: 3, nama: "Lampu Meja Belajar Kayu Minimalis", kategori: "Kriya & Dekorasi", harga: 85000, stok: 12, deskripsi: "Lampu meja estetik buatan tangan dari kayu pinus daur ulang dengan cahaya warm white yang nyaman di mata.", foto: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80" },
+      { id: 4, nama: "Sticker Pack Vinyl Anti Air (Isi 10)", kategori: "Merchandise", harga: 15000, stok: 60, deskripsi: "Set 10 stiker vinyl laminasi doff bertema kehidupan mahasiswa. Tahan air dan tidak meninggalkan bekas lem di laptop.", foto: "https://images.unsplash.com/photo-1572375992501-4b0892d50c69?auto=format&fit=crop&w=600&q=80" },
+      { id: 5, nama: "Keripik Pisang Cokelat Lumer", kategori: "Kuliner", harga: 18000, stok: 35, deskripsi: "Keripik pisang kepok renyah berbalut cokelat bubuk premium tanpa pemanis buatan. Kemasan pouch klip praktis.", foto: "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?auto=format&fit=crop&w=600&q=80" },
+      { id: 6, nama: "Notebook Planner Kuliah A5", kategori: "Alat Tulis", harga: 30000, stok: 30, deskripsi: "Buku catatan ukuran A5 dengan layout jadwal kuliah, tracker tugas, dan kertas 90 gsm yang tidak tembus tinta.", foto: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=600&q=80" },
+      { id: 7, nama: "Kaos Polos Oversized Cotton Combed 24s", kategori: "Fashion & Aksesoris", harga: 65000, stok: 28, deskripsi: "Kaos potongan oversized adem dan menyerap keringat, nyaman dipakai harian ke kampus maupun hangout.", foto: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80" },
+      { id: 8, nama: "Brownies Fudgy Almond Panggang", kategori: "Kuliner", harga: 48000, stok: 18, deskripsi: "Brownies cokelat pekat dengan lapisan shiny crust dan taburan kacang almond panggang. Pas buat hampers atau teman ngopi.", foto: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80" },
+      { id: 9, nama: "Stand Laptop Lipat Aluminium", kategori: "Aksesoris Tech", harga: 75000, stok: 22, deskripsi: "Penyangga laptop ergonomis yang bisa dilipat ringkas ke dalam tas, membantu posisi leher tetap nyaman saat mengetik.", foto: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80" },
+      { id: 10, nama: "Lilin Aromaterapi Lavender & Vanilla", kategori: "Kriya & Dekorasi", harga: 38000, stok: 24, deskripsi: "Scented candle berbahan soy wax alami dengan aroma menenangkan untuk membantu relaksasi setelah ujian atau presentasi.", foto: "https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?auto=format&fit=crop&w=600&q=80" },
+      { id: 11, nama: "Gantungan Kunci Akrilik Custom Karakter", kategori: "Merchandise", harga: 16000, stok: 50, deskripsi: "Keychain akrilik cetak tajam dua sisi dengan ilustrasi original. Cocok untuk tas ransel, pouch, atau kunci kos.", foto: "https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&w=600&q=80" },
+      { id: 12, nama: "Dimsum Ayam Udang Frozen (Isi 10)", kategori: "Kuliner", harga: 32000, stok: 45, deskripsi: "Dimsum homemade penuh daging ayam dan udang segar, dilengkapi saus sambal pedas gurih. Tinggal kukus 10 menit.", foto: "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80" },
+      { id: 13, nama: "Pouch Resleting Kanvas Serbaguna", kategori: "Fashion & Aksesoris", harga: 25000, stok: 35, deskripsi: "Dompet serbaguna untuk menyimpan charger, kabel data, pulpen, atau perlengkapan kecil di dalam tas.", foto: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80" },
+      { id: 14, nama: "Pulpen Gel 0.5mm Tinta Hitam (Pack 3)", kategori: "Alat Tulis", harga: 19000, stok: 70, deskripsi: "Pulpen tinta gel halus, cepat kering, dan tidak mudah blob saat dipakai menulis catatan kuliah dalam jumlah banyak.", foto: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?auto=format&fit=crop&w=600&q=80" },
+      { id: 15, nama: "Tumbler Stainless Vacuum 500ml", kategori: "Aksesoris Tech", harga: 68000, stok: 20, deskripsi: "Botol minum insulated yang menjaga minuman tetap dingin hingga 12 jam atau hangat hingga 8 jam, anti tumpah.", foto: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80" },
+      { id: 16, nama: "Vas Bunga Keramik Mini Pastel", kategori: "Kriya & Dekorasi", harga: 42000, stok: 16, deskripsi: "Vas keramik mungil bernuansa pastel untuk bunga kering atau tanaman hias mini di meja belajar maupun kamar kos.", foto: "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=600&q=80" },
+      { id: 17, nama: "Cookies Choco Chips Renyah (Toples)", kategori: "Kuliner", harga: 35000, stok: 30, deskripsi: "Soft & crunchy cookies dengan choco chips melimpah dan butter wangi. Camilan santai saat istirahat kelas.", foto: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=600&q=80" },
+      { id: 18, nama: "Mousepad Deskmat Hitam Polos XL", kategori: "Aksesoris Tech", harga: 52000, stok: 27, deskripsi: "Alas meja ukuran lebar dengan permukaan halus untuk pergerakan mouse presisi dan alas karet anti slip.", foto: "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=600&q=80" },
+      { id: 19, nama: "Topi Baseball Cap Katun Bordir", kategori: "Fashion & Aksesoris", harga: 40000, stok: 26, deskripsi: "Topi kasual berbahan katun nyaman dengan strap pengatur ukuran di bagian belakang, cocok untuk aktivitas outdoor.", foto: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=600&q=80" },
+      { id: 20, nama: "Sticky Notes & Pembatas Buku Estetik", kategori: "Alat Tulis", harga: 14000, stok: 55, deskripsi: "Paket sticky notes warna lembut untuk menandai halaman penting jurnal, buku referensi, dan materi kuliah.", foto: "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=600&q=80" }
     ];
 
     let products = [];
