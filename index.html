@@ -15,9 +15,14 @@
         <span class="text-2xl">🛍️</span>
         <h1 class="text-xl font-bold text-slate-900 tracking-tight">KaryaMahasiswa</h1>
       </div>
-      <button onclick="toggleCart()" class="relative p-2.5 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition">
-        🛒 <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
-      </button>
+      <div class="flex items-center space-x-2">
+        <button onclick="toggleAdminModal()" class="px-3 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-full hover:bg-slate-200 transition">
+          ⚙️ Kelola Produk
+        </button>
+        <button onclick="toggleCart()" class="relative p-2.5 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition">
+          🛒 <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -28,12 +33,9 @@
       <p class="text-indigo-100 max-w-xl text-sm md:text-base">Dukung wirausaha muda! Belanja mudah, cepat, dan terhubung langsung ke WhatsApp.</p>
     </div>
 
-    <div id="product-loading" class="text-center py-16 text-slate-500">
-      <div class="inline-block animate-spin text-3xl mb-3">⏳</div>
-      <p class="font-medium">Memuat katalog produk dari Google Sheets...</p>
-    </div>
+    <div id="product-status" class="hidden mb-4 text-xs text-slate-500 bg-white border rounded-lg px-3 py-2"></div>
 
-    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 hidden"></div>
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </main>
 
   <!-- Footer Website -->
@@ -41,6 +43,92 @@
     <p>© 2026 Toko Kreatif Mahasiswa. All rights reserved.</p>
     <p class="mt-1 font-semibold text-indigo-600">Powered by wahyuramadhan.com</p>
   </footer>
+
+  <!-- Modal Detail Produk -->
+  <div id="detail-modal" class="fixed inset-0 bg-black/50 z-30 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="relative">
+        <img id="detail-img" src="" alt="" class="w-full h-64 object-cover">
+        <button onclick="closeDetailModal()" class="absolute top-3 right-3 bg-white/90 text-slate-800 w-8 h-8 rounded-full font-bold shadow hover:bg-white">&times;</button>
+      </div>
+      <div class="p-6">
+        <span id="detail-category" class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full"></span>
+        <h3 id="detail-name" class="text-2xl font-bold text-slate-900 mt-2"></h3>
+        <p id="detail-price" class="text-xl font-extrabold text-indigo-600 mt-1"></p>
+        <p id="detail-desc" class="text-sm text-slate-600 mt-3 leading-relaxed"></p>
+        <p class="text-xs text-slate-400 mt-3">Sisa Stok: <strong id="detail-stock" class="text-slate-700"></strong></p>
+        <div class="mt-6 flex space-x-3">
+          <button id="detail-add-btn" class="flex-1 bg-indigo-600 text-white font-bold py-2.5 rounded-xl hover:bg-indigo-700 transition">
+            + Tambah ke Keranjang
+          </button>
+          <button onclick="closeDetailModal()" class="px-4 py-2.5 border rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Produk (Tambah / Edit) -->
+  <div id="admin-modal" class="fixed inset-0 bg-black/50 z-30 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex justify-between items-center p-5 border-b">
+        <h4 class="text-lg font-bold text-slate-900">Kelola Data Produk</h4>
+        <button onclick="toggleAdminModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-6">
+        <!-- Form Tambah/Edit -->
+        <form id="product-form" onsubmit="saveProduct(event)" class="bg-slate-50 p-4 rounded-xl border space-y-3">
+          <input type="hidden" id="edit-id">
+          <h5 id="form-title" class="font-bold text-sm text-slate-800">Tambah Produk Baru</h5>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Produk</label>
+              <input type="text" id="prod-name" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white" placeholder="Contoh: Tote Bag Kanvas">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+              <input type="text" id="prod-category" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white" placeholder="Contoh: Fashion / Kuliner">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Harga (Rp)</label>
+              <input type="number" id="prod-price" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white" placeholder="Contoh: 45000">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Stok</label>
+              <input type="number" id="prod-stock" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white" placeholder="Contoh: 20">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">URL Gambar Produk</label>
+            <input type="url" id="prod-image" required class="w-full border rounded-lg px-3 py-2 text-sm bg-white" placeholder="https://images.unsplash.com/...">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Produk</label>
+            <textarea id="prod-desc" required rows="2" class="w-full border rounded-lg px-3 py-2 text-sm bg-white" placeholder="Jelaskan keunggulan dan detail produk..."></textarea>
+          </div>
+          <div class="flex space-x-2 pt-1">
+            <button type="submit" class="bg-indigo-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg hover:bg-indigo-700 transition">
+              Simpan Produk
+            </button>
+            <button type="button" onclick="resetProductForm()" class="bg-white border text-slate-600 text-xs font-semibold px-4 py-2.5 rounded-lg hover:bg-slate-100">
+              Reset Form
+            </button>
+            <button type="button" onclick="resetToDefault()" class="ml-auto text-xs text-red-600 hover:underline">
+              Kembalikan Default
+            </button>
+          </div>
+        </form>
+
+        <!-- Daftar Produk Saat Ini -->
+        <div>
+          <h5 class="font-bold text-sm text-slate-800 mb-2">Daftar Produk Aktif</h5>
+          <div id="admin-product-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Drawer Keranjang Belanja -->
   <div id="cart-modal" class="fixed inset-0 bg-black/50 z-30 hidden flex justify-end">
@@ -81,22 +169,96 @@
 
   <!-- Logika JavaScript -->
   <script>
-    // 1. Masukkan URL Apps Script Anda (/exec) dan Nomor WhatsApp Admin di bawah ini:
     const API_URL = "https://script.google.com/macros/s/AKfycbxCuYOxsbLt6ysWNA6K-sJIfEBkgtEZGrBm8shwQfduDlgRLXjq7cPdogoFVYW7IMeM/exec";
-    const WA_ADMIN = "6287846433339"; // Format: 628xxxxxxxxxx (awalan 62)
+    const WA_ADMIN = "6287846433339";
+    const STORAGE_KEY = "karya_mahasiswa_products_v1";
+
+    // Data produk bawaan (langsung tampil & menjadi cadangan jika API gagal)
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 1,
+        nama: "Tote Bag Kanvas Ilustrasi Kampus",
+        kategori: "Fashion & Aksesoris",
+        harga: 45000,
+        stok: 25,
+        deskripsi: "Tote bag bahan kanvas tebal premium dengan sablon ilustrasi karya mahasiswa desain. Muat laptop 14 inci dan buku kuliah.",
+        foto: "https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 2,
+        nama: "Kopi Susu Gula Aren Botol 500ml",
+        kategori: "Kuliner",
+        harga: 22000,
+        stok: 40,
+        deskripsi: "Racikan kopi robusta pilihan dengan gula aren organik dan susu segar. Cocok menemani begadang ngerjain skripsi.",
+        foto: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 3,
+        nama: "Lampu Meja Belajar Kayu Minimalis",
+        kategori: "Kriya & Dekorasi",
+        harga: 85000,
+        stok: 12,
+        deskripsi: "Lampu meja estetik buatan tangan dari kayu pinus daur ulang dengan cahaya warm white yang nyaman di mata.",
+        foto: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 4,
+        nama: "Sticker Pack Vinyl Anti Air (Isi 10)",
+        kategori: "Merchandise",
+        harga: 15000,
+        stok: 60,
+        deskripsi: "Set 10 stiker vinyl laminasi doff bertema kehidupan mahasiswa. Tahan air dan tidak meninggalkan bekas lem di laptop.",
+        foto: "https://images.unsplash.com/photo-1572375992501-4b0892d50c69?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 5,
+        nama: "Keripik Pisang Cokelat Lumer",
+        kategori: "Kuliner",
+        harga: 18000,
+        stok: 35,
+        deskripsi: "Keripik pisang kepok renyah berbalut cokelat bubuk premium tanpa pemanis buatan. Kemasan pouch klip praktis.",
+        foto: "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 6,
+        nama: "Notebook Planner Kuliah A5",
+        kategori: "Alat Tulis",
+        harga: 30000,
+        stok: 30,
+        deskripsi: "Buku catatan ukuran A5 dengan layout jadwal kuliah, tracker tugas, dan kertas 90 gsm yang tidak tembus tinta.",
+        foto: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=600&q=80"
+      }
+    ];
 
     let products = [];
     let cart = [];
 
     async function loadProducts() {
-      try {
-        const res = await fetch(API_URL);
-        const json = await res.json();
-        products = json.data;
-        renderProducts();
-      } catch (err) {
-        document.getElementById("product-loading").innerHTML = "<p class='text-red-500 font-semibold'>Gagal memuat produk dari database.</p>";
+      // 1. Muat dari localStorage atau DEFAULT_PRODUCTS terlebih dahulu agar instan
+      const saved = localStorage.getItem(STORAGE_KEY);
+      products = saved ? JSON.parse(saved) : [...DEFAULT_PRODUCTS];
+      renderProducts();
+
+      // 2. Coba sinkronisasi dengan Google Sheets jika belum ada perubahan lokal
+      if (!saved && API_URL) {
+        try {
+          const res = await fetch(API_URL);
+          const json = await res.json();
+          if (json && Array.isArray(json.data) && json.data.length > 0) {
+            products = json.data;
+            renderProducts();
+          }
+        } catch (err) {
+          showStatus("Menampilkan katalog produk lokal (mode offline/default).");
+        }
       }
+    }
+
+    function showStatus(msg) {
+      const el = document.getElementById("product-status");
+      el.innerText = msg;
+      el.classList.remove("hidden");
     }
 
     function renderProducts() {
@@ -105,28 +267,148 @@
       products.forEach(p => {
         grid.innerHTML += `
           <div class="bg-white border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
-            <img src="${p.foto || 'https://via.placeholder.com/300'}" class="h-48 w-full object-cover" alt="${p.nama}" onerror="this.src='https://via.placeholder.com/300?text=Foto+Produk'">
+            <div onclick="openDetailModal(${p.id})" class="cursor-pointer group overflow-hidden">
+              <img src="${p.foto || 'https://via.placeholder.com/400x300?text=Foto+Produk'}"
+                   class="h-48 w-full object-cover group-hover:scale-105 transition duration-300"
+                   alt="${p.nama}"
+                   onerror="this.src='https://via.placeholder.com/400x300?text=Foto+Produk'">
+            </div>
             <div class="p-5 flex-1 flex flex-col justify-between">
               <div>
                 <span class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">${p.kategori || 'Umum'}</span>
-                <h4 class="font-bold text-slate-900 text-lg mt-2">${p.nama}</h4>
-                <p class="text-xs text-slate-500 mt-1">${p.deskripsi || ''}</p>
-                <p class="text-xs text-slate-400 mt-1">Sisa Stok: <strong class="text-slate-600">${p.stok || 0}</strong></p>
+                <h4 onclick="openDetailModal(${p.id})" class="font-bold text-slate-900 text-lg mt-2 cursor-pointer hover:text-indigo-600 transition">${p.nama}</h4>
+                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${p.deskripsi || ''}</p>
+                <p class="text-xs text-slate-400 mt-2">Sisa Stok: <strong class="text-slate-600">${p.stok || 0}</strong></p>
               </div>
               <div class="mt-4 pt-3 border-t flex items-center justify-between">
                 <span class="font-extrabold text-indigo-600 text-base">Rp ${Number(p.harga || 0).toLocaleString("id-ID")}</span>
-                <button onclick="addToCart(${p.id})" class="bg-indigo-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition">+ Keranjang</button>
+                <div class="flex space-x-1.5">
+                  <button onclick="openDetailModal(${p.id})" class="border text-slate-600 text-xs font-semibold px-2.5 py-2 rounded-lg hover:bg-slate-50 transition">Detail</button>
+                  <button onclick="addToCart(${p.id})" class="bg-indigo-600 text-white text-xs font-bold px-3 py-2 rounded-lg hover:bg-indigo-700 transition">+ Keranjang</button>
+                </div>
               </div>
             </div>
           </div>
         `;
       });
-      document.getElementById("product-loading").classList.add("hidden");
-      grid.classList.remove("hidden");
+      renderAdminList();
     }
 
+    // --- Modal Detail Produk ---
+    function openDetailModal(id) {
+      const p = products.find(item => item.id == id);
+      if (!p) return;
+      document.getElementById("detail-img").src = p.foto || "https://via.placeholder.com/400x300?text=Foto+Produk";
+      document.getElementById("detail-category").innerText = p.kategori || "Umum";
+      document.getElementById("detail-name").innerText = p.nama;
+      document.getElementById("detail-price").innerText = "Rp " + Number(p.harga || 0).toLocaleString("id-ID");
+      document.getElementById("detail-desc").innerText = p.deskripsi || "Tidak ada deskripsi.";
+      document.getElementById("detail-stock").innerText = p.stok || 0;
+      document.getElementById("detail-add-btn").onclick = () => {
+        addToCart(p.id);
+        closeDetailModal();
+      };
+      const modal = document.getElementById("detail-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("detail-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // --- Kelola Produk (CRUD Lokal) ---
+    function toggleAdminModal() {
+      const modal = document.getElementById("admin-modal");
+      modal.classList.toggle("hidden");
+      modal.classList.toggle("flex");
+    }
+
+    function renderAdminList() {
+      const list = document.getElementById("admin-product-list");
+      if (!list) return;
+      list.innerHTML = products.map(p => `
+        <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-lg border text-xs">
+          <div class="flex items-center space-x-2.5">
+            <img src="${p.foto}" class="w-10 h-10 rounded object-cover" onerror="this.src='https://via.placeholder.com/40'">
+            <div>
+              <p class="font-bold text-slate-800">${p.nama}</p>
+              <p class="text-slate-500">Rp ${Number(p.harga).toLocaleString("id-ID")} • Stok: ${p.stok}</p>
+            </div>
+          </div>
+          <div class="flex space-x-2">
+            <button onclick="editProduct(${p.id})" class="text-indigo-600 font-semibold hover:underline">Edit</button>
+            <button onclick="deleteProduct(${p.id})" class="text-red-500 font-semibold hover:underline">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const editId = document.getElementById("edit-id").value;
+      const newProd = {
+        id: editId ? Number(editId) : Date.now(),
+        nama: document.getElementById("prod-name").value,
+        kategori: document.getElementById("prod-category").value,
+        harga: Number(document.getElementById("prod-price").value),
+        stok: Number(document.getElementById("prod-stock").value),
+        foto: document.getElementById("prod-image").value,
+        deskripsi: document.getElementById("prod-desc").value
+      };
+
+      if (editId) {
+        const idx = products.findIndex(p => p.id == editId);
+        if (idx !== -1) products[idx] = newProd;
+      } else {
+        products.unshift(newProd);
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      renderProducts();
+      resetProductForm();
+    }
+
+    function editProduct(id) {
+      const p = products.find(item => item.id == id);
+      if (!p) return;
+      document.getElementById("edit-id").value = p.id;
+      document.getElementById("form-title").innerText = "Edit Produk: " + p.nama;
+      document.getElementById("prod-name").value = p.nama;
+      document.getElementById("prod-category").value = p.kategori;
+      document.getElementById("prod-price").value = p.harga;
+      document.getElementById("prod-stock").value = p.stok;
+      document.getElementById("prod-image").value = p.foto;
+      document.getElementById("prod-desc").value = p.deskripsi;
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Hapus produk ini dari katalog?")) return;
+      products = products.filter(p => p.id != id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      renderProducts();
+    }
+
+    function resetProductForm() {
+      document.getElementById("product-form").reset();
+      document.getElementById("edit-id").value = "";
+      document.getElementById("form-title").innerText = "Tambah Produk Baru";
+    }
+
+    function resetToDefault() {
+      if (!confirm("Kembalikan daftar produk ke bawaan awal?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      products = [...DEFAULT_PRODUCTS];
+      renderProducts();
+      resetProductForm();
+    }
+
+    // --- Keranjang & Checkout ---
     function addToCart(id) {
       const prod = products.find(p => p.id == id);
+      if (!prod) return;
       const exist = cart.find(item => item.id == id);
       if (exist) { exist.qty += 1; } else { cart.push({ ...prod, qty: 1 }); }
       updateCartUI();
@@ -174,7 +456,6 @@
       };
 
       try {
-        // Kirim pesanan ke Google Sheets melalui Apps Script
         fetch(API_URL, {
           method: "POST",
           mode: "no-cors",
@@ -182,7 +463,6 @@
           body: JSON.stringify(payload)
         });
 
-        // Susun format pesan rapi untuk WhatsApp
         let textWA = `Halo Admin, saya ingin konfirmasi pesanan:\n\n`;
         textWA += `🧾 *Invoice: ${invoiceCode}*\n`;
         textWA += `👤 *Nama:* ${payload.nama}\n`;
@@ -195,10 +475,8 @@
         textWA += `\n💰 *Total Pembayaran: Rp ${payload.total.toLocaleString("id-ID")}*\n\n`;
         textWA += `Mohon info nomor rekening dan total ongkirnya. Terima kasih!`;
 
-        // Buka WhatsApp Admin di tab baru
         window.open(`https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(textWA)}`, "_blank");
 
-        // Reset keranjang belanja
         cart = [];
         updateCartUI();
         toggleCart();
